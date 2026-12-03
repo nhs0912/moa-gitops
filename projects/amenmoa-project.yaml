@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: amenmoa
+  namespace: argocd
+spec:
+  description: AmenMoa development
+  sourceRepos:
+    - https://github.com/nhs0912/moa-gitops.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: amenmoa-dev
+  clusterResourceWhitelist:
+    - group: ''
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: ''
+      kind: ConfigMap
+    - group: ''
+      kind: PersistentVolumeClaim
+    - group: ''
+      kind: Service
+    - group: apps
+      kind: Deployment

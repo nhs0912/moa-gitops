@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: amenmoa-dev
+  namespace: argocd
+spec:
+  project: amenmoa
+  source:
+    repoURL: https://github.com/nhs0912/moa-gitops.git
+    targetRevision: main
+    path: workloads/amenmoa/overlays/dev
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: amenmoa-dev
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - PruneLast=true
