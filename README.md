@@ -10,6 +10,21 @@
 
 stg나 prod를 추가할 때는 새 overlay에서 `../../base`를 참조하고 해당 환경의 네임스페이스, 이미지 태그, Spring 프로필, DB·Redis 연결과 Secret 참조를 지정합니다. Argo CD Application과 AppProject의 배포 대상도 해당 환경에 맞게 등록합니다.
 
+### GitHub Actions 자동 배포
+
+`amenmoa_back` 또는 `amenmoa_front`의 `dev`에 푸시하면 GitHub Actions가 소스를 검사하고 빌드합니다. 공통 워크플로가 Docker Hub에 `linux/arm64` 이미지를 게시하고, 해당 서비스의 `newTag`만 이 저장소의 `main`에 갱신합니다. Argo CD는 이 커밋을 읽어 pi5의 `amenmoa-dev`에 동기화합니다.
+
+두 소스 저장소의 **Settings → Secrets and variables → Actions → Repository secrets**에서 배포 인증을 관리합니다.
+
+| 시크릿 | 값 |
+| --- | --- |
+| `DOCKERHUB_TOKEN` | `nhs0912`의 `amenmoa-backend`, `amenmoa-frontend` 이미지 저장소에 게시할 수 있는 Docker Hub 액세스 토큰 |
+| `MOA_GITOPS_SSH_KEY` | `nhs0912/moa-gitops`에 등록된 쓰기 가능한 전용 Deploy Key의 개인키 |
+
+Docker Hub에 위 이미지 저장소를 준비합니다. 공개 저장소는 pi5에서 바로 가져올 수 있고, 비공개 저장소를 쓰려면 클러스터에 이미지 가져오기 인증을 구성합니다. Deploy Key를 교체할 때는 새 공개키를 GitOps 저장소의 **Settings → Deploy keys**에 쓰기 권한으로 등록하고, 해당 소스 저장소의 시크릿을 갱신합니다.
+
+시크릿을 추가한 뒤 각 저장소의 최신 `dev` Actions 실행을 전체 재실행하거나 새 커밋을 푸시합니다. Actions의 **Update the dev overlay** 단계와 Argo CD의 `amenmoa-dev` 동기화 상태를 확인합니다.
+
 ### 이미지 빌드
 
 `moa-gitops`, `amenmoa_back`, `amenmoa_front`를 같은 상위 디렉터리에 두고 각 소스 저장소에서 배포할 dev 커밋을 체크아웃합니다. JDK 25, Flutter 3.47.9 stable, Docker가 필요합니다. Rancher Desktop 로컬 배포는 같은 이미지 저장소를 공유하는 Moby 엔진을 사용합니다.
