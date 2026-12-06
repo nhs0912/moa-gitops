@@ -22,3 +22,7 @@ spec:
       kind: Service
     - group: apps
       kind: Deployment
+    - group: apps
+      kind: ReplicaSet
+    - group: ''
+      kind: Pod
