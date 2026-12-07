@@ -17,6 +17,8 @@ configMapGenerator:
     behavior: merge
     literals:
       - SPRING_PROFILES_ACTIVE=dev
+      - AUTH_MODE=supabase
+      - SUPABASE_URL=https://hgytwbzapltumfdyqkkw.supabase.co
       - DB_URL=jdbc:mysql://amenmoa-mysql:3306/amenmoa?sslMode=DISABLED&allowPublicKeyRetrieval=true&connectionTimeZone=UTC
 
 images:

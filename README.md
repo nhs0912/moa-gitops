@@ -10,6 +10,14 @@
 
 stg나 prod를 추가할 때는 새 overlay에서 `../../base`를 참조하고 해당 환경의 네임스페이스, 이미지 태그, Spring 프로필, DB·Redis 연결과 Secret 참조를 지정합니다. Argo CD Application과 AppProject의 배포 대상도 해당 환경에 맞게 등록합니다.
 
+### 인증 모드
+
+Pi 5 dev 백엔드는 `AUTH_MODE=supabase`로 시작합니다. `SUPABASE_URL`은 Flutter가 로그인에 사용하는 프로젝트 주소와 일치해야 합니다. Spring Boot는 이 프로젝트의 공개 키로 사용자 토큰을 검증합니다.
+
+Spring 자체 인증으로 전환할 때는 dev overlay의 백엔드 ConfigMap과 `amenmoa_front/config/auth.dev.json`의 `AUTH_MODE`를 모두 `spring`으로 설정합니다. 프런트 변경을 `dev`에 푸시하면 CI가 이 설정을 포함한 새 웹 이미지를 빌드합니다. 백엔드 설정과 프런트 이미지가 같은 배포에 반영됐는지 확인합니다. 웹은 기본적으로 같은 주소의 `/api/`에 연결합니다.
+
+Spring 자체 인증에는 `amenmoa-dev-secrets`의 `AUTH_JWT_SECRET`과 Redis 설정이 필요합니다. 전환하면 사용자는 선택한 방식으로 다시 로그인해야 합니다. Supabase 사용자도 Spring 방식으로 로그인해야 하는 경우, 전환 전에 해당 회원 연결과 Spring 비밀번호 등록이 필요합니다.
+
 ### GitHub Actions 자동 배포
 
 `amenmoa_back` 또는 `amenmoa_front`의 `dev`에 푸시하면 GitHub Actions가 소스를 검사하고 빌드합니다. 공통 워크플로가 Docker Hub에 `linux/arm64` 이미지를 게시하고, 해당 서비스의 `newTag`만 이 저장소의 `main`에 갱신합니다. Argo CD는 이 커밋을 읽어 pi5의 `amenmoa-dev`에 동기화합니다.
@@ -24,6 +32,21 @@ stg나 prod를 추가할 때는 새 overlay에서 `../../base`를 참조하고 �
 Docker Hub에 위 이미지 저장소를 준비합니다. 공개 저장소는 pi5에서 바로 가져올 수 있고, 비공개 저장소를 쓰려면 클러스터에 이미지 가져오기 인증을 구성합니다. Deploy Key를 교체할 때는 새 공개키를 GitOps 저장소의 **Settings → Deploy keys**에 쓰기 권한으로 등록하고, 해당 소스 저장소의 시크릿을 갱신합니다.
 
 시크릿을 추가한 뒤 각 저장소의 최신 `dev` Actions 실행을 전체 재실행하거나 새 커밋을 푸시합니다. Actions의 **Update the dev overlay** 단계와 Argo CD의 `amenmoa-dev` 동기화 상태를 확인합니다.
+
+### 텔레그램 알림
+
+`amenmoa_back`과 `amenmoa_front` 각각의 **Settings → Secrets and variables → Actions**에 `TELEGRAM_BOT_TOKEN`과 `TELEGRAM_CHAT_ID`를 등록합니다. 각 저장소의 워크플로는 빌드 시작과 검사 실패를 알리고, 두 Secret을 공통 워크플로에 전달합니다. 공통 워크플로는 GitOps 갱신 전에 이미지 게시 결과를 알립니다. 두 Secret 중 하나라도 비어 있으면 알림을 건너뜁니다.
+
+공통 워크플로가 있는 `moa-gitops/main`을 먼저 갱신한 뒤 백엔드와 프런트의 워크플로를 반영합니다.
+
+실제 배포 알림은 Pi 5의 Argo CD Notifications에서 설정합니다. 설치 버전의 알림 카탈로그를 적용하고 `argocd-notifications-secret`에 `telegram-token`을 등록한 뒤, `argocd-notifications-cm`의 `data`에 아래 설정을 병합합니다.
+
+```yaml
+service.telegram: |
+  token: $telegram-token
+```
+
+`apps/amenmoa-dev/application.yaml`의 `metadata.annotations`에 실제 채팅 ID로 `notifications.argoproj.io/subscribe.on-sync-running.telegram`과 `notifications.argoproj.io/subscribe.on-deployed.telegram`을 구독합니다. 동기화 실패도 받으려면 `notifications.argoproj.io/subscribe.on-sync-failed.telegram`을 추가합니다. `on-deployed`는 동기화가 성공하고 앱이 Healthy에 도달하면 발송합니다. [Argo CD 텔레그램 설정](https://argo-cd.readthedocs.io/en/stable/operator-manual/notifications/services/telegram/)
 
 ### 이미지 빌드
 
@@ -88,10 +111,8 @@ kubectl --context="$dev_context" -n amenmoa-dev rollout status deployment/amenmo
 kubectl --context="$dev_context" -n amenmoa-dev port-forward svc/amenmoa-frontend 3000:80
 ```
 
-브라우저에서 [아멘모아 dev](http://localhost:3000)를 엽니다. 별도 터미널에서 API 라우팅을 확인할 수 있습니다.
+브라우저에서 [아멘모아 dev](http://localhost:3000)를 엽니다. 별도 터미널에서 토큰 없이 `/api/v1/me`를 호출했을 때 Spring Boot가 `401`을 반환하는지 확인할 수 있습니다.
 
 ```sh
-curl --fail-with-body http://localhost:3000/api/v1/auth/email-availability \
-  -H 'Content-Type: application/json' \
-  -d '{"email":"dev-check@example.com"}'
+curl -i http://localhost:3000/api/v1/me
 ```

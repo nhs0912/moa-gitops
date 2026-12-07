@@ -7,6 +7,10 @@ on:
         required: true
       MOA_GITOPS_SSH_KEY:
         required: true
+      TELEGRAM_BOT_TOKEN:
+        required: false
+      TELEGRAM_CHAT_ID:
+        required: false
 
 permissions:
   contents: read
@@ -47,7 +51,7 @@ jobs:
           fi
 
       - name: Check out image definitions
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: nhs0912/moa-gitops
           ref: main
@@ -56,14 +60,14 @@ jobs:
 
       - name: Download backend JAR
         if: steps.image.outputs.component == 'backend'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: amenmoa-image
           path: image
 
       - name: Download Flutter web build
         if: steps.image.outputs.component == 'frontend'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: amenmoa-image
           path: image/web
@@ -89,13 +93,39 @@ jobs:
           push: true
           tags: ${{ steps.image.outputs.tag }}
 
+      - name: Telegram image result
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          JOB_STATUS: ${{ job.status }}
+          IMAGE_TAG: ${{ steps.image.outputs.tag || '미게시' }}
+        shell: bash
+        run: |
+          if [[ -z "$TELEGRAM_BOT_TOKEN" || -z "$TELEGRAM_CHAT_ID" ]]; then
+            exit 0
+          fi
+          if [[ "$JOB_STATUS" == success ]]; then
+            result='✅ 이미지 빌드 및 게시 완료'
+          else
+            result='❌ 이미지 빌드 또는 게시 실패'
+          fi
+          message=$(printf '%s\n이미지 %s\n%s @ %s (%s)\n%s/%s/actions/runs/%s' \
+             "$result" "$IMAGE_TAG" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "${GITHUB_SHA:0:12}" \
+            "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")
+          curl --fail --silent --max-time 10 --output /dev/null \
+            --data-urlencode "chat_id=$TELEGRAM_CHAT_ID" \
+            --data-urlencode "text=$message" \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage"
+
   update-gitops:
     needs: publish
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Check out GitOps
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: nhs0912/moa-gitops
           ref: main

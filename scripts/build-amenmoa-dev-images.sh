@@ -26,7 +26,11 @@ git -C "$frontend_dir" archive "$frontend_revision" | tar -x -C "$build_dir/fron
 (
     cd "$build_dir/frontend"
     flutter pub get --enforce-lockfile
-    flutter build web --release --no-pub
+    flutter_args=(build web --release --no-pub)
+    if [[ -f config/auth.dev.json ]]; then
+        flutter_args+=(--dart-define-from-file=config/auth.dev.json)
+    fi
+    flutter "${flutter_args[@]}"
 )
 
 cp "$build_dir/backend"/build/libs/*.jar "$build_dir/backend-image/app.jar"
