@@ -3,6 +3,10 @@ kind: Application
 metadata:
   name: amenmoa-dev
   namespace: argocd
+  annotations:
+    notifications.argoproj.io/subscribe.on-sync-running.telegram: "57152563"
+    notifications.argoproj.io/subscribe.on-deployed.telegram: "57152563"
+    notifications.argoproj.io/subscribe.on-sync-failed.telegram: "57152563"
 spec:
   project: amenmoa
   source:
