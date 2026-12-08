@@ -23,6 +23,12 @@ spec:
                 secretKeyRef:
                   name: amenmoa-dev-secrets
                   key: AUTH_JWT_SECRET
+            - name: SUPABASE_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: amenmoa-dev-secrets
+                  key: SUPABASE_SECRET_KEY
+                  optional: true
             - name: REDIS_PASSWORD
               valueFrom:
                 secretKeyRef:
