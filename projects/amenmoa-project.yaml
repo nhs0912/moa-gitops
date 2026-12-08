@@ -20,6 +20,10 @@ spec:
       kind: PersistentVolumeClaim
     - group: ''
       kind: Service
+    - group: networking.k8s.io
+      kind: Ingress
+    - group: cert-manager.io
+      kind: Issuer
     - group: apps
       kind: Deployment
     - group: apps

@@ -104,6 +104,29 @@ kubectl --context="$dev_context" apply -f apps/amenmoa-dev/application.yaml
 
 ### 배포 확인
 
+#### 아멘모아 dev 공개 웹
+
+1. DuckDNS의 `amenmoa-dev.duckdns.org` A 레코드를 Pi 5가 연결된 공인 IPv4로 설정합니다. Traefik의 HTTP 80은 Let’s Encrypt HTTP-01 검증에 쓰이고, 앱 접속은 HTTPS 443을 사용합니다.
+2. [AppProject](projects/amenmoa-project.yaml)의 `namespaceResourceWhitelist`에 `networking.k8s.io/Ingress`와 `cert-manager.io/Issuer`를 허용합니다. 이 파일은 애플리케이션의 Kustomize 경로 밖에 있으므로 Pi 5 클러스터에 먼저 적용합니다.
+
+   ```sh
+   kubectl --context="$dev_context" apply -f projects/amenmoa-project.yaml
+   ```
+
+3. [Ingress](workloads/amenmoa/overlays/dev/ingress.yaml)와 [Issuer](workloads/amenmoa/overlays/dev/issuer.yaml)를 [dev Kustomize 리소스](workloads/amenmoa/overlays/dev/kustomization.yaml)에 포함합니다. Traefik은 호스트의 HTTPS 트래픽을 `amenmoa-frontend:80`으로 전달합니다. 프런트 Nginx가 `/api/`를 백엔드에 프록시합니다. cert-manager는 `amenmoa-dev`의 `amenmoa-dev-letsencrypt` Issuer로 인증서를 발급해 `amenmoa-dev-tls` Secret에 저장합니다. [cert-manager Ingress 문서](https://cert-manager.io/docs/usage/ingress/)
+4. GitOps `main`에 푸시한 뒤 Argo CD 동기화와 인증서 발급을 확인합니다.
+
+   ```sh
+   kubectl --context="$dev_context" -n amenmoa-dev get ingress,issuer,certificate
+   curl -I https://amenmoa-dev.duckdns.org/
+   curl -i https://amenmoa-dev.duckdns.org/api/v1/me
+   ```
+
+   첫 요청은 웹 페이지를 열고, 두 번째 요청은 Bearer 토큰이 없으므로 HTTP 401을 반환합니다.
+5. 서울 Supabase의 **Authentication → URL Configuration**에서 `https://amenmoa-dev.duckdns.org`를 **Site URL**로 사용하고 정확한 접속 주소를 **Redirect URLs**에 추가합니다. Site URL은 앱에서 별도 주소를 전달하지 않았을 때 인증 메일이 이동하는 기본 주소입니다. [Supabase 리디렉션 문서](https://supabase.com/docs/guides/auth/redirect-urls)
+
+#### 클러스터 내부 배포 확인
+
 ```sh
 kubectl --context="$dev_context" -n amenmoa-dev get deployments,services,pvc
 kubectl --context="$dev_context" -n amenmoa-dev rollout status deployment/amenmoa-backend --timeout=5m

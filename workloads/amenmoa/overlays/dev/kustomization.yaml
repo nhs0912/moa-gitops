@@ -8,6 +8,8 @@ resources:
   - namespace.yaml
   - mysql.yaml
   - redis.yaml
+  - issuer.yaml
+  - ingress.yaml
 
 patches:
   - path: backend-env-patch.yaml

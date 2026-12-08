@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: amenmoa-frontend
+  annotations:
+    cert-manager.io/issuer: amenmoa-dev-letsencrypt
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - amenmoa-dev.duckdns.org
+      secretName: amenmoa-dev-tls
+  rules:
+    - host: amenmoa-dev.duckdns.org
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: amenmoa-frontend
+                port:
+                  number: 80
