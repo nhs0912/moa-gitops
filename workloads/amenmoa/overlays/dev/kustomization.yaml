@@ -18,7 +18,8 @@ configMapGenerator:
     literals:
       - SPRING_PROFILES_ACTIVE=dev
       - AUTH_MODE=supabase
-      - SUPABASE_URL=https://hgytwbzapltumfdyqkkw.supabase.co
+      - SUPABASE_URL=https://ekbrttaugdjbbwowtigp.supabase.co
+      - SUPABASE_PUBLISHABLE_KEY=sb_publishable_sQZ3tB4vwGUB4IPHfiV_Mw_jEvesXYa
       - DB_URL=jdbc:mysql://amenmoa-mysql:3306/amenmoa?sslMode=DISABLED&allowPublicKeyRetrieval=true&connectionTimeZone=UTC
 
 images:
