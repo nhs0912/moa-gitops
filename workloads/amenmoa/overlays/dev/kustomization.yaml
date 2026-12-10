@@ -10,6 +10,7 @@ resources:
   - redis.yaml
   - issuer.yaml
   - ingress.yaml
+  - ingress-www.yaml
 
 patches:
   - path: backend-env-patch.yaml
