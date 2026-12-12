@@ -29,6 +29,12 @@ spec:
                   name: amenmoa-dev-secrets
                   key: SUPABASE_SECRET_KEY
                   optional: true
+            - name: AMENMOA_RESEND_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: amenmoa-contact-email
+                  key: AMENMOA_RESEND_API_KEY
+                  optional: true
             - name: REDIS_PASSWORD
               valueFrom:
                 secretKeyRef:
