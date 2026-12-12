@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: amenmoa-frontend
+spec:
+  template:
+    spec:
+      containers:
+        - name: frontend
+          ports:
+            - name: redirect
+              containerPort: 8081
+          volumeMounts:
+            - name: canonical-redirect
+              mountPath: /etc/nginx/conf.d/canonical-redirect.conf
+              subPath: canonical-redirect.conf
+              readOnly: true
+      volumes:
+        - name: canonical-redirect
+          configMap:
+            name: amenmoa-canonical-redirect

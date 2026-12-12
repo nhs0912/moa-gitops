@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: amenmoa-redirect
+spec:
+  selector:
+    app.kubernetes.io/name: amenmoa-frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: redirect
