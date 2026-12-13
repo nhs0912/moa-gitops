@@ -37,7 +37,7 @@ images:
     newTag: dev-ff079dd26704
   - name: amenmoa-frontend
     newName: docker.io/nhs0912/amenmoa-frontend
-    newTag: dev-544fa54f7b2a
+    newTag: dev-dc04d9acd8ab
 
 labels:
   - pairs:
