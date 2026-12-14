@@ -34,7 +34,7 @@ configMapGenerator:
 images:
   - name: amenmoa-backend
     newName: docker.io/nhs0912/amenmoa-backend
-    newTag: dev-8f38f5d06f73
+    newTag: dev-552f323ce2ec
   - name: amenmoa-frontend
     newName: docker.io/nhs0912/amenmoa-frontend
     newTag: dev-c3acd5e8275a
