@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: amenmoa-admin
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: amenmoa-admin
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: amenmoa-admin
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: amenmoa-admin-ghcr
+      containers:
+        - name: frontend
+          image: ghcr.io/nhs0912/amenmoa-admin:dev-8a266d0ea593afc9abe46e730dfeb686bfcca4a4
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: amenmoa-admin
+spec:
+  selector:
+    app.kubernetes.io/name: amenmoa-admin
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: amenmoa-admin
+  annotations:
+    cert-manager.io/issuer: amenmoa-dev-letsencrypt
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - admin.amenmoa.com
+      secretName: amenmoa-dev-admin-tls
+  rules:
+    - host: admin.amenmoa.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: amenmoa-admin
+                port:
+                  number: 80
