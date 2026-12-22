@@ -14,8 +14,6 @@ spec:
         app.kubernetes.io/name: amenmoa-admin
     spec:
       automountServiceAccountToken: false
-      imagePullSecrets:
-        - name: amenmoa-admin-ghcr
       containers:
         - name: frontend
           image: ghcr.io/nhs0912/amenmoa_admin:dev-060a3e210640a231fa0da733b77e8dfe18ee752f
