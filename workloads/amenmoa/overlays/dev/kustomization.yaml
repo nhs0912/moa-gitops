@@ -11,6 +11,7 @@ resources:
   - issuer.yaml
   - ingress.yaml
   - ingress-www.yaml
+  - ingress-app.yaml
   - admin.yaml
   - ingress-canonical-redirect.yaml
   - redirect-service.yaml
