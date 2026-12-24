@@ -22,4 +22,4 @@ spec:
               service:
                 name: amenmoa-frontend
                 port:
-                  number: 80
+                  number: 8081
