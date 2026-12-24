@@ -76,7 +76,7 @@ jobs:
         if: steps.image.outputs.component == 'frontend'
         run: |
           cp gitops/images/amenmoa/frontend.conf image/default.conf
-          cp gitops/images/amenmoa/landing.conf image/landing.conf
+          cp gitops/workloads/amenmoa/overlays/dev/landing.conf image/landing.conf
 
       - name: Sign in to Docker Hub
         uses: docker/login-action@v4

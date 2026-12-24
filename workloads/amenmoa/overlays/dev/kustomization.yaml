@@ -17,10 +17,14 @@ resources:
   - redirect-service.yaml
 
 patches:
+  - path: landing-port.yaml
   - path: backend-env-patch.yaml
   - path: frontend-redirect-patch.yaml
 
 configMapGenerator:
+  - name: amenmoa-landing
+    files:
+      - landing.conf
   - name: amenmoa-canonical-redirect
     files:
       - canonical-redirect.conf

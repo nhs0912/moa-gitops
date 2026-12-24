@@ -10,12 +10,21 @@ spec:
           ports:
             - name: redirect
               containerPort: 8081
+            - name: landing
+              containerPort: 8084
           volumeMounts:
+            - name: landing
+              mountPath: /etc/nginx/conf.d/landing.conf
+              subPath: landing.conf
+              readOnly: true
             - name: canonical-redirect
               mountPath: /etc/nginx/conf.d/canonical-redirect.conf
               subPath: canonical-redirect.conf
               readOnly: true
       volumes:
+        - name: landing
+          configMap:
+            name: amenmoa-landing
         - name: canonical-redirect
           configMap:
             name: amenmoa-canonical-redirect

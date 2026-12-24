@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: amenmoa-frontend
+spec:
+  ports:
+    - name: landing
+      port: 8084
+      targetPort: landing
