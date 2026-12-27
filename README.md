@@ -20,7 +20,7 @@ Spring 자체 인증에는 `amenmoa-dev-secrets`의 `AUTH_JWT_SECRET`과 Redis �
 
 ### GitHub Actions 자동 배포
 
-`amenmoa_back` 또는 `amenmoa_front`의 `dev`에 푸시하면 GitHub Actions가 소스를 검사하고 빌드합니다. 공통 워크플로가 Docker Hub에 `linux/arm64` 이미지를 게시하고, 해당 서비스의 `newTag`만 이 저장소의 `main`에 갱신합니다. Argo CD는 이 커밋을 읽어 pi5의 `amenmoa-dev`에 동기화합니다.
+`amenmoa_back` 또는 `amenmoa_front`의 `dev`에 푸시하면 GitHub Actions가 소스를 검사하고 빌드합니다. 공통 워크플로가 Docker Hub에 `linux/arm64`와 `linux/amd64` 이미지를 하나의 태그로 게시하고 두 플랫폼을 확인한 뒤, 해당 서비스의 `newTag`만 이 저장소의 `main`에 갱신합니다. Argo CD는 이 커밋을 읽어 pi5의 `amenmoa-dev`에 동기화합니다.
 
 두 소스 저장소의 **Settings → Secrets and variables → Actions → Repository secrets**에서 배포 인증을 관리합니다.
 

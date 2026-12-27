@@ -86,14 +86,21 @@ jobs:
 
       - uses: docker/setup-buildx-action@v4
 
-      - name: Publish ARM64 image
+      - name: Publish ARM64 and AMD64 images
         uses: docker/build-push-action@v7
         with:
           context: image
           file: gitops/images/amenmoa/${{ steps.image.outputs.component }}.Dockerfile
-          platforms: linux/arm64
+          platforms: linux/arm64,linux/amd64
           push: true
           tags: ${{ steps.image.outputs.tag }}
+
+      - name: Verify both Linux architectures before deployment
+        env:
+          IMAGE: ${{ steps.image.outputs.tag }}
+        run: |
+          docker buildx imagetools inspect "$IMAGE" --raw |
+            jq -e '[.manifests[].platform | select(.os == "linux") | .architecture] | contains(["arm64", "amd64"])'
 
       - name: Telegram image result
         if: ${{ !cancelled() }}
