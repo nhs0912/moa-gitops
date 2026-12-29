@@ -8,6 +8,24 @@ spec:
       containers:
         - name: backend
           env:
+            - name: MEDIA_ENABLED
+              value: "true"
+            - name: MEDIA_MIGRATE
+              value: "false"
+            - name: MEDIA_NAMESPACE
+              value: "cnpnwfwd9znt"
+            - name: MEDIA_BUCKET
+              value: "amenmoa-media-dev"
+            - name: OCI_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: amenmoa-object-storage
+                  key: OCI_ACCESS_KEY
+            - name: OCI_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: amenmoa-object-storage
+                  key: OCI_SECRET_KEY
             - name: DB_USERNAME
               valueFrom:
                 secretKeyRef:

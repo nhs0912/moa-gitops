@@ -1,0 +1,49 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: avatar-storage-check-
+  namespace: amenmoa-dev
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 180
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      containers:
+        - name: check
+          image: public.ecr.aws/aws-cli/aws-cli:2.27.41
+          env:
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: amenmoa-object-storage
+                  key: OCI_ACCESS_KEY
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: amenmoa-object-storage
+                  key: OCI_SECRET_KEY
+            - name: AWS_DEFAULT_REGION
+              value: ap-seoul-1
+            - name: AWS_REQUEST_CHECKSUM_CALCULATION
+              value: when_required
+            - name: AWS_EC2_METADATA_DISABLED
+              value: "true"
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              aws configure set default.s3.addressing_style path
+              key="profiles/$HOSTNAME/probe.txt"
+              probe() {
+                aws --endpoint-url https://cnpnwfwd9znt.compat.objectstorage.ap-seoul-1.oraclecloud.com s3api "$@" --bucket amenmoa-media-dev --key "$key" >/dev/null
+              }
+              echo "$HOSTNAME" >/tmp/source
+              trap 'probe delete-object' EXIT
+              probe put-object --body /tmp/source
+              probe get-object /tmp/result
+              test "$(cat /tmp/result)" = "$HOSTNAME"
+              probe delete-object
+              trap - EXIT
+              echo 'PASS: put, read, compare, delete'
