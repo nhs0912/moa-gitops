@@ -20,7 +20,7 @@ spec:
             name: amenmoa-admin-redirect
       containers:
         - name: frontend
-          image: ghcr.io/nhs0912/amenmoa_admin:dev-02708e88eefbdec8657716f92609b96cbf8ce330
+          image: ghcr.io/nhs0912/amenmoa_admin:dev-7acfc14997edc23f95cd0704ca0f7b385cac88cc
           volumeMounts:
             - name: redirect
               mountPath: /etc/nginx/conf.d/admin-redirect.conf
