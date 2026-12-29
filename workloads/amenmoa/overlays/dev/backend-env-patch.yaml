@@ -11,7 +11,7 @@ spec:
             - name: MEDIA_ENABLED
               value: "true"
             - name: MEDIA_MIGRATE
-              value: "false"
+              value: "true"
             - name: MEDIA_NAMESPACE
               value: "cnpnwfwd9znt"
             - name: MEDIA_BUCKET
