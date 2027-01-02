@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: amenmoa-backend
+spec:
+  template:
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: amenmoa-backend
+      containers:
+        - name: backend
+          resources:
+            requests: {cpu: "500m", memory: 768Mi}
+            limits: {cpu: "2", memory: 1536Mi}
+          # Use managed MySQL and Redis URLs. For a temporary internal migration,
+          # provision isolated services first, then change only DB_URL and AUTH_REDIS_URL.
+          envFrom:
+            - configMapRef:
+                name: amenmoa-backend-config
+            - secretRef:
+                name: amenmoa-prod-secrets
+            - secretRef:
+                name: amenmoa-prod-integrations
+                optional: true
+          env:
+            - name: GOOGLE_APPLICATION_CREDENTIALS
+              value: /var/run/amenmoa-fcm/service-account.json
+          volumeMounts:
+            - name: fcm
+              mountPath: /var/run/amenmoa-fcm
+              readOnly: true
+      volumes:
+        - name: fcm
+          secret:
+            secretName: amenmoa-prod-fcm
+            optional: true

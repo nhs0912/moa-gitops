@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: amenmoa-frontend
+spec:
+  template:
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: amenmoa-frontend
+      containers:
+        - name: frontend
+          resources:
+            requests: {cpu: "100m", memory: 96Mi}
+            limits: {cpu: "500m", memory: 256Mi}
