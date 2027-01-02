@@ -154,3 +154,16 @@ kubectl --context="$dev_context" -n amenmoa-dev port-forward svc/amenmoa-fronten
 ```sh
 curl -i http://localhost:3000/api/v1/me
 ```
+
+### 아멘모아 dev 모바일 푸시
+
+FCM 발송을 활성화하려면 Pi에서 서버용 서비스 계정 키 파일을 보호된 경로에 준비한다. 프로젝트 ID와 파일을 한 Secret에 함께 넣고, 변경 시 백엔드를 재시작한다. Secret이 없으면 발송하지 않는다. 앱에는 서버 키를 넣지 않는다.
+
+```bash
+kubectl -n amenmoa-dev create secret generic amenmoa-dev-fcm \
+  --from-literal=FCM_PROJECT_ID="${FCM_PROJECT_ID:?}" \
+  --from-file=service-account.json="${FCM_KEY_FILE:?}" \
+  --dry-run=client -o yaml | kubectl apply --server-side -f -
+kubectl -n amenmoa-dev rollout restart deployment/amenmoa-backend
+kubectl -n amenmoa-dev rollout status deployment/amenmoa-backend
+```

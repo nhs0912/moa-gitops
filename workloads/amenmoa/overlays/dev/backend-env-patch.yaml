@@ -60,3 +60,23 @@ spec:
                   key: REDIS_PASSWORD
             - name: AUTH_REDIS_URL
               value: redis://:$(REDIS_PASSWORD)@amenmoa-redis:6379
+            - name: FCM_PROJECT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: amenmoa-dev-fcm
+                  key: FCM_PROJECT_ID
+                  optional: true
+            - name: GOOGLE_APPLICATION_CREDENTIALS
+              value: /var/run/amenmoa-fcm/service-account.json
+          volumeMounts:
+            - name: fcm
+              mountPath: /var/run/amenmoa-fcm
+              readOnly: true
+      volumes:
+        - name: fcm
+          secret:
+            secretName: amenmoa-dev-fcm
+            optional: true
+            items:
+              - key: service-account.json
+                path: service-account.json
