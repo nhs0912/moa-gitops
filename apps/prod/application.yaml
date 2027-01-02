@@ -15,3 +15,23 @@ spec:
   syncPolicy:
     syncOptions:
       - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: amenmoa-prod
+  namespace: argocd
+spec:
+  project: amenmoa-prod
+  source:
+    repoURL: https://github.com/nhs0912/moa-gitops.git
+    targetRevision: main
+    path: workloads/amenmoa/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: amenmoa-prod
+  # Production promotion is manual, independently of the dev image workflow.
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - PruneLast=true

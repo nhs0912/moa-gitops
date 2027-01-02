@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: amenmoa-prod
+  namespace: argocd
+spec:
+  description: AmenMoa production
+  sourceRepos:
+    - https://github.com/nhs0912/moa-gitops.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: amenmoa-prod
+  clusterResourceWhitelist:
+    - group: ''
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: ''
+      kind: ConfigMap
+    - group: policy
+      kind: PodDisruptionBudget
+    - group: ''
+      kind: Service
+    - group: networking.k8s.io
+      kind: Ingress
+    - group: cert-manager.io
+      kind: Issuer
+    - group: apps
+      kind: Deployment
+    - group: apps
+      kind: ReplicaSet
+    - group: ''
+      kind: Pod
