@@ -1,5 +1,20 @@
 # moa-gitops
 
+## 기본 배포 대상
+
+Pi 5의 기본 서비스는 **아멘모아 dev**입니다. 신규 설치 시 아래 두 파일만 등록합니다. 기존 클러스터는 Argo CD가 `main`의 `workloads/amenmoa/overlays/dev`를 자동 동기화합니다.
+
+```sh
+kubectl apply -f projects/amenmoa-project.yaml
+kubectl apply -f apps/amenmoa-dev/application.yaml
+```
+
+### 사진모아 dev 일시 중지
+
+기존 `sajin-moa-dev` Application은 유지합니다. 사진모아 dev 오버레이의 `replicas`가 프런트엔드, 백엔드와 Redis를 모두 0으로 고정합니다. 서비스와 Ingress는 남아 있지만 요청을 처리할 파드는 없습니다. Redis PVC와 네임스페이스를 유지하기 위해 Application을 삭제하거나 리소스 목록에서 볼륨을 제거하지 않습니다. `apps/dev/application.yaml`은 사진모아의 구형 설정으로 신규 등록에 사용하지 않습니다.
+
+동기화 후 `kubectl -n sajin-moa-dev get deployment,pvc`로 세 Deployment가 0/0이고 PVC가 Bound인지 확인합니다. 재개할 때는 `workloads/sajin-moa/overlays/dev/kustomization.yaml`에서 Redis만 먼저 1로 변경하고, 준비 상태와 데이터 복구를 확인한 뒤 백엔드와 프런트엔드를 차례로 복구합니다.
+
 ## 아멘모아 dev
 
 아멘모아 dev는 `amenmoa-dev` 네임스페이스에서 Spring Boot API, Flutter 웹, MySQL 8.4, Redis 7.4를 실행합니다. MySQL은 5Gi, Redis는 1Gi PVC를 사용합니다. Flutter 웹은 현재 Supabase 인증을 사용합니다. 같은 주소의 `/api/` 경로는 Spring Boot로 전달됩니다.
