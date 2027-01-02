@@ -1,0 +1,36 @@
+data:
+  service.webhook.amenmoa-status: |
+    url: https://api.github.com
+    headers:
+      - name: Authorization
+        value: Bearer $amenmoa-status-token
+      - name: Content-Type
+        value: application/json
+  trigger.amenmoa-dev-status: |
+    - when: app.metadata.name == 'amenmoa-dev' and app.status.sync.revision matches '^[0-9a-f]{40}$' and app.status.operationState?.phase not in ['Failed','Error'] and app.status.health.status != 'Degraded' and (app.status.operationState?.phase == 'Running' or app.status.health.status == 'Progressing' or app.status.sync.status == 'OutOfSync')
+      send: [amenmoa-pending]
+    - when: app.metadata.name == 'amenmoa-dev' and app.status.sync.revision matches '^[0-9a-f]{40}$' and app.status.sync.status == 'Synced' and app.status.health.status == 'Healthy' and app.status.operationState?.phase not in ['Running','Failed','Error','Terminating']
+      send: [amenmoa-success]
+    - when: app.metadata.name == 'amenmoa-dev' and app.status.sync.revision matches '^[0-9a-f]{40}$' and (app.status.health.status == 'Degraded' or app.status.operationState?.phase in ['Failed','Error'])
+      send: [amenmoa-failure]
+  template.amenmoa-pending: |
+    webhook:
+      amenmoa-status:
+        method: POST
+        path: /repos/nhs0912/moa-gitops/statuses/{{.app.status.sync.revision}}
+        body: |
+          {"state":"pending","context":"argocd/amenmoa-dev","description":"AmenMoa dev deployment pending"}
+  template.amenmoa-success: |
+    webhook:
+      amenmoa-status:
+        method: POST
+        path: /repos/nhs0912/moa-gitops/statuses/{{.app.status.sync.revision}}
+        body: |
+          {"state":"success","context":"argocd/amenmoa-dev","description":"AmenMoa dev deployment success"}
+  template.amenmoa-failure: |
+    webhook:
+      amenmoa-status:
+        method: POST
+        path: /repos/nhs0912/moa-gitops/statuses/{{.app.status.sync.revision}}
+        body: |
+          {"state":"failure","context":"argocd/amenmoa-dev","description":"AmenMoa dev deployment failure"}
