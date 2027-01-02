@@ -14,6 +14,15 @@ patches:
 - path: frontend-patch.yaml
 - path: configmap-patch.yaml
 
+# Pause only this environment. Keep the Redis claim and existing resources
+# under Argo CD management so pruning cannot remove data during the pause.
+replicas:
+- name: sajin-moa-frontend
+  count: 0
+- name: sajin-moa-backend
+  count: 0
+- name: sajin-moa-redis
+  count: 0
 
 images:
 - name: docker.io/nhs0912/moa-back
